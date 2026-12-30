@@ -1,0 +1,350 @@
+# 0x00-SPEC-GUARD-1.0 — Reusable Pull Request Conformance Gate
+# Canonical Location: 0x00-Community/.github/.github/workflows/pr-guard.yml
+#
+# Enforces 0x00-SPEC-CONTRIB-1.0 (CONTRIBUTING.md §1–§6) on every Pull Request:
+#   1. Natural-person PR author and DCO 1.1 Signed-off-by trailer on every commit (§2)
+#   2. Zero AI Co-Authored-By trailers, machine emails, or generation watermarks (§3)
+#   3. Linear commit history (zero merge commits) and two-tier net changed-line caps
+#      excluding lockfiles and linguist-generated snapshots (§4):
+#      - Core production files <= 500 net lines (additions + deletions)
+#      - Total PR diff (including tests, benchmarks, and docs) <= 1,200 net lines
+#      unless carrying Core-granted `rfc-bulk-approved` plus a Forum RFC citation (§4)
+#   4. Zero precompiled binaries or opaque binary archive fixtures checked into Git (§5)
+
+name: 0x00 PR Guard
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+      - labeled
+      - unlabeled
+  workflow_call:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  conformance:
+    name: "DCO, Zero-AI-Attribution & 500/1200-LoC Gate"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout PR commit range
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate 0x00-SPEC-CONTRIB-1.0 conformance
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_USER: ${{ github.event.pull_request.user.login }}
+          PR_USER_TYPE: ${{ github.event.pull_request.user.type }}
+          PR_LABELS_JSON: ${{ toJson(github.event.pull_request.labels.*.name) }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MAX_PROD_CHANGED_LINES: "500"
+          MAX_TOTAL_CHANGED_LINES: "1200"
+        run: |
+          python3 - <<'PY'
+          import fnmatch
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+
+          event_name = os.environ.get("EVENT_NAME") or ""
+          base_sha = (os.environ.get("BASE_SHA") or "").strip()
+          head_sha = (os.environ.get("HEAD_SHA") or "").strip()
+          pr_title = os.environ.get("PR_TITLE") or ""
+          pr_body = os.environ.get("PR_BODY") or ""
+          pr_user = os.environ.get("PR_USER") or ""
+          pr_user_type = os.environ.get("PR_USER_TYPE") or ""
+          labels = set(json.loads(os.environ.get("PR_LABELS_JSON") or "null") or [])
+          max_prod_lines = int(os.environ.get("MAX_PROD_CHANGED_LINES", "500"))
+          max_total_lines = int(os.environ.get("MAX_TOTAL_CHANGED_LINES", "1200"))
+
+          if not base_sha or not head_sha:
+              print(
+                  f"0x00 PR Guard expects a pull_request event payload (got event='{event_name}' "
+                  "with empty base/head SHA).",
+                  file=sys.stderr,
+              )
+              sys.exit(1)
+
+          errors: list[str] = []
+
+          AI_AGENTS_PATTERN = (
+              r"(?:claude|anthropic|chatgpt|openai|\bgpt[-_ 0-9]|\bgemini\b|copilot|"
+              r"cursor|codex|devin|windsurf|aider|qwen|deepseek|llama|mistral|"
+              r"codeium|tabnine|amazon\s*q|cody|\[bot\]|\bbot\b)"
+          )
+          COAUTHOR_AI_RE = re.compile(
+              rf"^\s*Co-Authored-By\s*:.*{AI_AGENTS_PATTERN}",
+              re.IGNORECASE | re.MULTILINE,
+          )
+          WATERMARK_RE = re.compile(
+              r"(?:generated\s+(?:with|by)\s+(?:claude|chatgpt|copilot|gemini|cursor|codex|ai)|"
+              r"\U0001f916\s*generated\s+with)",
+              re.IGNORECASE,
+          )
+          MACHINE_EMAIL_RE = re.compile(
+              r"(?:@anthropic\.com|@openai\.com|\[bot\]@users\.noreply\.github\.com|^copilot@)",
+              re.IGNORECASE,
+          )
+          DCO_RE = re.compile(
+              r"^Signed-off-by:\s+([^<\n]{2,120}?)\s+<([^>\s]+@[^>\s]+)>\s*$",
+              re.MULTILINE,
+          )
+          RFC_LINK_RE = re.compile(
+              r"(?:https?://(?:www\.|forum\.|dev\.)?0x00\.community/(?:[a-z]{2}(?:-[A-Z]{2})?/)?forum/rfcs/\d+|\bRFC-\d{4}\b)",
+              re.IGNORECASE,
+          )
+
+          LOCKFILE_GLOBS = (
+              "*lock*",
+              "*.lock",
+              "Cargo.lock",
+              "bun.lock",
+              "bun.lockb",
+              "package-lock.json",
+              "pnpm-lock.yaml",
+              "yarn.lock",
+              "uv.lock",
+              "go.sum",
+          )
+
+          AUX_DIRS = {
+              "doc",
+              "docs",
+              "test",
+              "tests",
+              "__tests__",
+              "bench",
+              "benches",
+              "benchmarks",
+              "examples",
+              "fixtures",
+              "testdata",
+          }
+          DOC_EXTS = (".md", ".mdx", ".txt")
+          OPAQUE_BINARY_EXTS = (
+              ".so", ".dll", ".dylib", ".a", ".lib", ".o", ".node",
+              ".pyc", ".class", ".jar", ".exe", ".bin",
+              ".tar", ".gz", ".xz", ".zst", ".bz2", ".zip", ".7z",
+          )
+          AUX_FILE_RE = re.compile(
+              r"(?:\.test\.|\.spec\.|_test\.|_bench\.|^test_.*\.py$|^CITATION\.cff$|^MAINTAINERS$|^LICENSE(?:[.-].+)?$)",
+              re.IGNORECASE,
+          )
+
+          def is_aux_path(rel_path: str) -> bool:
+              norm = rel_path.strip("/")
+              parts = norm.split("/")
+              if any(seg.lower() in AUX_DIRS for seg in parts[:-1]):
+                  return True
+              base = parts[-1]
+              if base.lower().endswith(DOC_EXTS):
+                  return True
+              return bool(AUX_FILE_RE.search(base))
+
+          def git(*args: str) -> str:
+              return subprocess.check_output(["git", *args], text=True)
+
+          def ensure_commit(sha: str) -> None:
+              chk = subprocess.run(
+                  ["git", "cat-file", "-e", f"{sha}^{{commit}}"],
+                  capture_output=True,
+                  check=False,
+              )
+              if chk.returncode != 0:
+                  subprocess.run(
+                      ["git", "fetch", "--no-tags", "--depth=200", "origin", sha],
+                      check=True,
+                  )
+
+          ensure_commit(base_sha)
+          ensure_commit(head_sha)
+
+          if pr_user_type.lower() == "bot" or pr_user.endswith("[bot]"):
+              errors.append(
+                  f"[§2 Natural-Person Author] Pull request author '{pr_user}' is an automated bot account. "
+                  "Every 0x00 pull request requires a natural-person author and DCO sign-off."
+              )
+
+          for field_name, content in (("PR title", pr_title), ("PR description", pr_body)):
+              m_co = COAUTHOR_AI_RE.search(content)
+              if m_co:
+                  errors.append(
+                      f"[§3 Zero AI Co-Authorship] {field_name} contains a forbidden AI attribution line: "
+                      f"'{m_co.group(0).strip()}'."
+                  )
+              m_wm = WATERMARK_RE.search(content)
+              if m_wm:
+                  errors.append(
+                      f"[§3 Zero AI Co-Authorship] {field_name} contains a forbidden generation banner: "
+                      f"'{m_wm.group(0).strip()}'."
+                  )
+
+          rev_list = [c for c in git("rev-list", f"{base_sha}..{head_sha}").splitlines() if c.strip()]
+          if not rev_list:
+              errors.append("No commits found in pull request range.")
+
+          for sha in rev_list:
+              short = sha[:12]
+              parents = git("log", "-1", "--format=%P", sha).split()
+              author_email = git("log", "-1", "--format=%ae", sha).strip()
+              committer_email = git("log", "-1", "--format=%ce", sha).strip()
+              body = git("log", "-1", "--format=%B", sha)
+
+              if len(parents) > 1:
+                  errors.append(
+                      f"[§4 Linear History] Commit {short} is a merge commit. "
+                      "Rebase cleanly onto the target branch instead of merging."
+                  )
+                  continue
+
+              for role, email in (("Author", author_email), ("Committer", committer_email)):
+                  if MACHINE_EMAIL_RE.search(email) and not (
+                      role == "Committer" and email == "noreply@github.com"
+                  ):
+                      errors.append(
+                          f"[§3 Zero AI Co-Authorship] Commit {short} {role} email '{email}' matches a machine or AI identity."
+                      )
+
+              m_co = COAUTHOR_AI_RE.search(body)
+              if m_co:
+                  errors.append(
+                      f"[§3 Zero AI Co-Authorship] Commit {short} contains a forbidden AI trailer: "
+                      f"'{m_co.group(0).strip()}'."
+                  )
+              m_wm = WATERMARK_RE.search(body)
+              if m_wm:
+                  errors.append(
+                      f"[§3 Zero AI Co-Authorship] Commit {short} contains a forbidden generation banner: "
+                      f"'{m_wm.group(0).strip()}'."
+                  )
+
+              dco_matches = DCO_RE.findall(body)
+              if not dco_matches:
+                  errors.append(
+                      f"[§2 Natural-Person DCO] Commit {short} ('{body.splitlines()[0]}') lacks a valid "
+                      "'Signed-off-by: Real Name <email>' trailer (run `git commit -s`)."
+                  )
+              else:
+                  for signer_name, signer_email in dco_matches:
+                      if MACHINE_EMAIL_RE.search(signer_email) or "[bot]" in signer_name.lower():
+                          errors.append(
+                              f"[§2 Natural-Person DCO] Commit {short} Signed-off-by names a non-human identity: "
+                              f"'{signer_name} <{signer_email}>'."
+                          )
+
+          added_or_modified = [
+              p.strip()
+              for p in git("diff", "--name-only", "--diff-filter=AM", f"{base_sha}...{head_sha}").splitlines()
+              if p.strip()
+          ]
+          for path in added_or_modified:
+              lower_p = path.lower()
+              if lower_p.endswith(OPAQUE_BINARY_EXTS):
+                  errors.append(
+                      f"[§5 Zero Opaque Binaries] Binary or archive file '{path}' cannot be checked into Git. "
+                      "Build malformed or edge-case test inputs from plain-text hex or scripts at test time."
+                  )
+
+          numstat = git("diff", "--numstat", f"{base_sha}...{head_sha}").splitlines()
+          candidate_paths: list[tuple[int, int, str]] = []
+          for row in numstat:
+              parts = row.split("\t", 2)
+              if len(parts) != 3:
+                  continue
+              add_s, del_s, raw_path = parts
+              clean_path = re.sub(r"\{[^{}]*=>\s*([^{}]*)\}", r"\1", raw_path)
+              if " => " in clean_path:
+                  clean_path = clean_path.split(" => ", 1)[1]
+              basename = os.path.basename(clean_path)
+              if any(fnmatch.fnmatch(basename.lower(), pat.lower()) for pat in LOCKFILE_GLOBS):
+                  continue
+              add_n = 0 if add_s == "-" else int(add_s)
+              del_n = 0 if del_s == "-" else int(del_s)
+              candidate_paths.append((add_n, del_n, clean_path))
+
+          generated_paths: set[str] = set()
+          if candidate_paths:
+              proc = subprocess.run(
+                  ["git", "check-attr", "linguist-generated", "--stdin"],
+                  input="\n".join(p for _, _, p in candidate_paths) + "\n",
+                  text=True,
+                  capture_output=True,
+                  check=False,
+              )
+              for line in proc.stdout.splitlines():
+                  chunks = line.rsplit(": linguist-generated: ", 1)
+                  if len(chunks) == 2 and chunks[1].strip().lower() in ("true", "set"):
+                      generated_paths.add(chunks[0])
+
+          prod_add = prod_del = prod_files = 0
+          aux_add = aux_del = aux_files = 0
+          for add_n, del_n, path in candidate_paths:
+              if path in generated_paths:
+                  continue
+              if is_aux_path(path):
+                  aux_add += add_n
+                  aux_del += del_n
+                  aux_files += 1
+              else:
+                  prod_add += add_n
+                  prod_del += del_n
+                  prod_files += 1
+
+          prod_changed = prod_add + prod_del
+          aux_changed = aux_add + aux_del
+          total_changed = prod_changed + aux_changed
+          print(
+              f"0x00 PR Guard Summary: {len(rev_list)} commit(s) | "
+              f"Production: {prod_changed}/{max_prod_lines} lines (+{prod_add}/-{prod_del} across {prod_files} file(s)) | "
+              f"Tests/Benches/Docs: {aux_changed} lines (+{aux_add}/-{aux_del} across {aux_files} file(s)) | "
+              f"Total: {total_changed}/{max_total_lines} lines."
+          )
+
+          if prod_changed > max_prod_lines or total_changed > max_total_lines:
+              if "rfc-bulk-approved" in labels:
+                  if not RFC_LINK_RE.search(pr_body):
+                      errors.append(
+                          f"[§4 Bulk Exemption Check] PR exceeds patch caps (production={prod_changed}/{max_prod_lines}, "
+                          f"total={total_changed}/{max_total_lines}) and carries 'rfc-bulk-approved', yet the PR description "
+                          "cites no Forum RFC URL (https://0x00.community/forum/rfcs/<id>)."
+                      )
+                  else:
+                      print("Bulk exemption active: 'rfc-bulk-approved' verified with Forum RFC citation.")
+              else:
+                  if prod_changed > max_prod_lines:
+                      errors.append(
+                          f"[§4 500-Line Production Ceiling] PR changes {prod_changed} core production lines "
+                          f"(+{prod_add} / -{prod_del}), above the {max_prod_lines}-line cap."
+                      )
+                  if total_changed > max_total_lines:
+                      errors.append(
+                          f"[§4 1,200-Line Total Ceiling] PR changes {total_changed} total non-lockfile lines "
+                          f"(+{prod_add + aux_add} / -{prod_del + aux_del}), above the {max_total_lines}-line cap."
+                      )
+                  errors.append(
+                      "Split this work into a bisectable stacked PR series (CONTRIBUTING.md §4), "
+                      "or link an Accepted Forum RFC with a Core Team 'rfc-bulk-approved' waiver (§4)."
+                  )
+
+          if errors:
+              print("\n0x00-SPEC-CONTRIB-1.0 CHECK FAILED:", file=sys.stderr)
+              for idx, err in enumerate(errors, 1):
+                  print(f"  {idx}. {err}", file=sys.stderr)
+              sys.exit(1)
+
+          print("All 0x00-SPEC-CONTRIB-1.0 checks passed.")
+          PY
