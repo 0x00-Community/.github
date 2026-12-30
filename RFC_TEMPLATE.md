@@ -7,7 +7,7 @@ champion: "<Committee or Maintainer Handle, @github-handle>"
 status: Draft # Draft | Discussion | FCP | Accepted | Rejected | Postponed | Implemented | Withdrawn
 type: Standards-Track # Standards-Track | Admission | Process | Constitutional
 track: REC # REC for 1.0.0+ Normative Contract | EXP for 0.x Controlled Staging
-core_anchor: acde # acde | aki | infrastructure | governance
+area: runtime # compiler | runtime | gc | gpu | ai | infrastructure | governance
 target_repos: [] # [] for greenfield admission; ["0x00-Community/<repo>"] when bound
 created: YYYY-MM-DD
 fcp_ends: null # YYYY-MM-DDTHH:MM:SSZ, >= 7 days or >= 14 days for Constitutional
@@ -23,18 +23,18 @@ and 0x00-SPEC-RFC-1.0. Official discussion and ballot disposition take place exc
 on /forum/rfcs. Normative terms follow IETF BCP 14 under RFC 2119 and RFC 8174.
 
 ## Abstract
-<!-- Maximum 150 words. State directly what this proposal specifies, which core stack
-it connects to, what concrete bottleneck or flaw it solves, and what contract changes. -->
+<!-- Maximum 150 words. State directly what this proposal specifies, which technical area
+it serves, what concrete bottleneck or flaw it solves, and what contract changes. -->
 
-## §1. Problem Statement & Core Stack Alignment
+## §1. Problem Statement & Domain Alignment
 ### §1.1 Concrete Limitation or Failure Mode
 <!-- Cite primary technical evidence: code paths, protocol limits, or measured overhead. -->
 
-### §1.2 Core Stack Alignment & Non-Transitivity under 0x00-SPEC-LIFE-1.0 §2
-- **Target Stack:** [ ] acde Stack | [ ] aki Stack | [ ] Shared Infrastructure | [ ] Governance
-- **Coupling Proof:** <How this directly implements or consumes core 0x00 contracts>
-- **Zero Transitive Creep Attestation:** <Confirm this is a first-class core component,
-  not a generic personal utility crate or upstream transitive dependency>
+### §1.2 Domain Scope & Non-Transitivity under 0x00-SPEC-LIFE-1.0 §2
+- **Target Area:** [ ] Compiler | [ ] Runtime | [ ] GC | [ ] GPU | [ ] AI | [ ] Infrastructure | [ ] Governance
+- **Scope Relevance:** <Standalone systems boundary or technical synergy with public 0x00 projects>
+- **Zero Transitive Creep Attestation:** <Confirm this is a core systems component,
+  not a generic personal utility library or upstream transitive dependency>
 
 ## §2. Project Genesis & Explicit Non-Goals
 ### §2.1 Founding Scope Frozen as CHARTER.md at 1.0.0

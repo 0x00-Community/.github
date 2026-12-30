@@ -6,17 +6,17 @@ This policy defines security trust boundaries, private reporting channels, respo
 
 ## §1 Scope, Hostile Boundaries & Non-Vulnerabilities
 
-This policy covers every official repository under `0x00-Community` (compilers, language runtimes and JIT engines, garbage collectors, microkernels, versioned filesystems, drivers, and developer toolchains) as well as `0x00.community`, `doc.0x00.community`, and `@0x00-community/forum-cli`.
+This policy covers every official repository under `0x00-Community` (compilers, language runtimes and JIT engines, garbage collectors, drivers, core systems libraries, and developer toolchains) as well as `0x00.community`, `doc.0x00.community`, and `@0x00-community/forum-cli`.
 
-Our systems treat four external input classes as hostile: untrusted scripts and bytecode, mounted disk or filesystem images, network and cross-process wire frames, and shared peripheral DMA rings or co-hosted unprivileged isolates. JIT engines enforce strict `W^X` page permissions, boundary calculations use checked arithmetic, and cross-isolate calls pass scoped capability handles rather than raw paths; see [`https://doc.0x00.community/threat-model/`](https://doc.0x00.community/threat-model/).
+Our systems treat four external input classes as hostile: external source code, bytecode, and shaders; serialized caches and persistent data files; network and cross-process wire packets; and peripheral or driver interface inputs. JIT engines enforce strict `W^X` page permissions, boundary calculations use checked arithmetic, and cross-isolate calls pass scoped directory descriptors or capability handles rather than raw paths; see [`https://doc.0x00.community/threat-model/`](https://doc.0x00.community/threat-model/).
 
 | Finding Type | Concrete Example | Routing Channel |
 | --- | --- | --- |
-| **Privilege or Capability Escape** | Microkernel capability forgery, sandbox or isolate breakout, or unauthorized host syscall or file access. | Private report under §2 |
+| **Privilege or Capability Escape** | Capability handle forgery, sandbox or isolate breakout, or unauthorized host syscall or file access. | Private report under §2 |
 | **Cross-Boundary Memory Corruption** | Out-of-bounds write, use-after-free, type confusion, or JIT miscompilation triggered from untrusted guest input. | Private report under §2 |
 | **Auth, Session or Supply-Chain Flaw** | OAuth or session takeover, CSRF/XSS on `0x00.community`, token escalation, or release-signature bypass. | Private report under §2 |
-| **Remote or Cross-Isolate DoS** | Single-packet or unprivileged-guest kernel panic, deadlock, or unbounded host OOM across an isolation boundary. | Private report under §2 |
-| **Non-Escalating Local Crash** | Offline CLI crash on malformed local developer source files, caller violations of documented `unsafe fn` preconditions, debug-only bypass flags, or `[Experimental]` `0.x` panics with zero isolation claim. | Public GitHub Issue per [`https://doc.0x00.community/regressions/`](https://doc.0x00.community/regressions/) |
+| **Remote or Cross-Isolate DoS** | Single-packet or unprivileged-guest daemon crash, deadlock, or unbounded host OOM across an isolation boundary. | Private report under §2 |
+| **Non-Escalating Local Crash** | Offline CLI crash on malformed local developer source files, caller violations of documented low-level API preconditions, debug-only bypass flags, or `[Experimental]` `0.x` assertions with zero isolation claim. | Public GitHub Issue per [`https://doc.0x00.community/regressions/`](https://doc.0x00.community/regressions/) |
 
 ## §2 Private Reporting Channels
 

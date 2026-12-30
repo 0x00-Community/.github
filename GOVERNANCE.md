@@ -13,9 +13,9 @@ Governance authority belongs only to identifiable natural persons signed in via 
 | **Contributor** | GitHub-verified individual submitting an RFC, issue, review, or DCO-signed commit. | Retains copyright in original work and follows [`CONTRIBUTING.md`](./CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md). |
 | **Maintainer** | Individual listed in root `MAINTAINERS` for one or more subsystem paths. | Reviews within status SLAs (`72h` Supported / `7d` Maintained), reverts regressions, and preserves author credit. |
 | **Project Lead / BDFL** | Founding author or appointed lead maintainer of an admitted repository. | Guides internal architecture and `-rc` freezes within root `CHARTER.md`; joins the Technical Committee at `REC` `1.0.0+`. |
-| **Champion** | Technical Committee member or Maintainer guiding a Class A RFC. | Checks core stack coupling, resolves design objections, and opens the 7-day Final Comment Period (`FCP`). |
+| **Champion** | Technical Committee member or Maintainer guiding a Class A RFC. | Checks domain relevance, resolves design objections, and opens the 7-day Final Comment Period (`FCP`). |
 | **Technical Committee** | All active Core Team members plus the sitting Project Lead of every `REC` `1.0.0+` repository. | Votes on Class A RFCs, repository admissions, `EXP` 30-day reviews, `1.0.0` graduations, deadlocks, and conduct appeals. |
-| **Core Team** | Founding systems architects responsible for cross-stack contracts, security, legal policy, and trademarks. | Controls repository creation locks, license and double-blind filings, `rfc-bulk-approved` waivers, and written vetoes. |
+| **Core Team** | Founding systems architects responsible for cross-project contracts, security, legal policy, and trademarks. | Controls repository creation locks, license and double-blind filings, `rfc-bulk-approved` waivers, and written vetoes. |
 
 On any Technical Committee ballot, members employed by or affiliated with the same external company (founding Core Team members excluded) cap at `1/3` of valid non-abstaining votes. Excess votes from one employer bloc scale down proportionally to `1/3`. Every sitting Technical Committee member lists their current commercial employer and primary project sponsors in the public governance roster and updates changes within 14 calendar days. Ballot rights pause while a disclosure is missing or inaccurate.
 
@@ -31,9 +31,9 @@ A Technical Committee member moves automatically to non-voting `Emeritus` status
 
 `0x00` holds no pooled community bank account. Outside support for CI and test hardware runs through direct hardware loans or direct cloud-bill payment. Providers appear in public acknowledgments with zero closed-source or exclusivity strings attached. Developer event prizes are paid directly to individual winners by each event's operating host with statutory tax withholding. Anyone who designs problems, sets scoring rubrics, reviews code, or judges outcomes—along with immediate members of their team or lab—is ineligible for cash prizes in that event. Scoring rubrics freeze in public before an event opens, entrants can verify scores and appeal through public issues, and all winning entries ship as reproducible open-source code.
 
-## §4 Repository Lock, Stack Scope & Four-State Lifecycle
+## §4 Repository Lock, Domain Scope & Four-State Lifecycle
 
-Direct repository creation and unapproved repository transfers into `0x00-Community` are locked. Every new or transferred repository requires an `Accepted` Class A RFC on [`https://0x00.community/forum/rfcs`](https://0x00.community/forum/rfcs). Admitted repositories must couple directly to our core systems stacks: the first-generation `acde` stack (`j8`, `paragc`, `detour`, `dune`, `libacde`, `acdes`, `acdev`), the second-generation `aki` systems stack (`akix`, `akiro`, `akifs`, `gaki`), or shared systems toolchains. Unrelated personal utilities and upstream transitive helper libraries stay in personal namespaces.
+Direct repository creation and unapproved repository transfers into `0x00-Community` are locked. Every new or transferred repository requires an `Accepted` Class A RFC on [`https://0x00.community/forum/rfcs`](https://0x00.community/forum/rfcs). Admitted repositories must focus on core systems software and foundational toolchains—compilers, language runtimes, garbage collectors, GPU drivers, AI accelerator toolchains, and core systems infrastructure—with a clear standalone scope or concrete technical synergy with existing public `0x00-Community` projects. Personal daily utilities and upstream transitive helper libraries stay in personal namespaces.
 
 | Track | Version & Marker | Entry & Operating Rules | Exit or Sunset Rule |
 | --- | --- | --- | --- |

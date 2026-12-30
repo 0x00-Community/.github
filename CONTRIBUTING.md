@@ -37,7 +37,7 @@ When an AST refactoring tool, FFI binding generator, or batch script produces a 
 
 ## §4 Patch Size Limits, Stacked PRs & Bisectable Linear History
 
-Package lockfiles (`Cargo.lock`, `bun.lock`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `uv.lock`, `go.sum`) and files marked `linguist-generated=true` in `.gitattributes` are excluded from line caps. Every pull request must stay within two net changed-line limits (`additions + deletions`):
+Versioned package lockfiles and files marked `linguist-generated=true` in `.gitattributes` are excluded from line caps. Every pull request must stay within two net changed-line limits (`additions + deletions`):
 
 | Gate Tier | Counted Paths | Hard Net Limit |
 | --- | --- | --- |
@@ -56,12 +56,12 @@ Patches across `0x00-Community` must clear six systems engineering bars detailed
 
 | Domain & Specification | Required Engineering Baseline |
 | --- | --- |
-| **Coding Style & Benchmarks** ([`/coding-standards/`](https://doc.0x00.community/coding-standards/)) | Flat control flow (`<= 3` indent levels), explicit `Drop`/RAII ownership, zero hidden mutable globals, zero unbounded hot-path heap allocations, explicit error propagation, `N >= 20` hardware benchmarks (`P50`, `P99`, throughput, RSS) on speed claims, and a five-point audit on new dependencies. |
-| **Language Safety & Allocation** ([`/language-rules/`](https://doc.0x00.community/language-rules/)) | Preconditions on every `unsafe fn`/`trait` and point-by-point proofs on every `unsafe` block (`clippy::undocumented_unsafe_blocks`). Zero `.unwrap()`, `.expect()`, `panic!`, unchecked `slice[i]`, C `VLA`s, or unbounded C string calls in kernel/daemon paths; size untrusted buffers with `try_reserve`. |
-| **Concurrency & ABI Contracts** ([`/concurrency/`](https://doc.0x00.community/concurrency/), [`/abi-contracts/`](https://doc.0x00.community/abi-contracts/)) | Named `Release`/`Acquire` pairs, documented multi-lock `DAG` hierarchies, zero blocking locks across `.await`, and zero `volatile` thread sync. Fixed-width `#[repr(C)]` structs check unknown flags and `reserved`/`_pad` bytes for `0` on line 1 (`EINVAL` if non-zero), pass capability handles, and use `CLOCK_MONOTONIC` deadlines. |
-| **Additive Zero-Warning Builds** ([`/build-and-toolchains/`](https://doc.0x00.community/build-and-toolchains/)) | Compile-time feature flags stay strictly additive. `--no-default-features`, default, and `--all-features` all build with zero warnings under `-D warnings` or `-Werror`. Public contract and internal invariant edits update reference docs and `docs/code/` in the same commit ([`/documentation-guide/`](https://doc.0x00.community/documentation-guide/)). |
-| **Zero Opaque Binaries in Git** ([`/releases/`](https://doc.0x00.community/releases/)) | Never commit precompiled libraries or executables (`.so`, `.dll`, `.dylib`, `.a`, `.lib`, `.o`, `.node`, `.exe`, `.bin`), closed firmware blobs, or binary archive fixtures (`.tar.*`, `.gz`, `.xz`, `.zst`, `.zip`). Build malformed test inputs from plain-text hex or scripts; ship official packages only from public OIDC CI on signed tags with `SHA-256`, provenance, and SPDX `SBOM`s. |
-| **Testing & Revert-First SLAs** ([`/testing/`](https://doc.0x00.community/testing/), [`/regressions/`](https://doc.0x00.community/regressions/)) | Never weaken external conformance suites; run `fail-nth` fault injection plus Miri, ASan/UBSan, TSan/Loom, and fuzz targets on risk code; use fixed-size ring trace buffers instead of console `println!`. `1.0.0+` `Stable` regressions follow revert-first timers (`48h` P0 / `7d` P1). |
+| **Coding Style & Benchmarks** ([`/coding-standards/`](https://doc.0x00.community/coding-standards/)) | Flat control flow (`<= 3` indent levels), explicit RAII or `defer` ownership, zero hidden mutable globals, zero unbounded hot-path heap allocations, explicit error status or typed error returns, `N >= 20` hardware benchmarks (`P50`, `P99`, throughput, RSS) on speed claims, and a five-point audit on new dependencies. |
+| **Multi-Language Safety Rules** ([`/language-rules/`](https://doc.0x00.community/language-rules/)) | Projects choose C, C++, Rust, Zig, TypeScript, or other domain-fit languages and pin compiler floors. C/C++ bans unbounded string calls, `VLA`s, strict-aliasing casts, and unchecked signed overflow. Rust isolates `unsafe` with documented invariants and returns errors instead of panicking in libraries/daemons; Zig passes explicit allocators; TypeScript validates `unknown` external payloads at runtime. |
+| **Concurrency & ABI Contracts** ([`/concurrency/`](https://doc.0x00.community/concurrency/), [`/abi-contracts/`](https://doc.0x00.community/abi-contracts/)) | Explicit `acquire`/`release` pairs, documented multi-lock `DAG` hierarchies, zero blocking mutexes held across async suspension points, and zero `volatile` thread sync. Cross-boundary binary structs use fixed-width 8/16/32/64-bit integers with explicit padding and static size/offset assertions, verify version and zeroed reserved bits at entry (`EINVAL` if non-zero), pass scoped handles instead of raw paths, and use `CLOCK_MONOTONIC` deadlines. |
+| **Additive Zero-Warning Builds** ([`/build-and-toolchains/`](https://doc.0x00.community/build-and-toolchains/)) | Compile-time optional feature switches stay strictly additive. Minimal, default, and full-feature configurations all build with zero warnings under warnings-as-errors flags (such as C/C++ `-Wall -Wextra -Werror`, TypeScript strict checks, and Zig/Rust `-D warnings`). Public contract and internal invariant edits update reference docs and `docs/code/` in the same commit ([`/documentation-guide/`](https://doc.0x00.community/documentation-guide/)). |
+| **Zero Opaque Binaries in Git** ([`/releases/`](https://doc.0x00.community/releases/)) | Never commit precompiled libraries or executables (`.so`, `.dll`, `.dylib`, `.a`, `.lib`, `.o`, `.node`, `.exe`, `.bin`), closed firmware blobs, or binary archive fixtures (`.tar.*`, `.gz`, `.xz`, `.zst`, `.zip`). Build malformed test inputs from plain-text hex or scripts; ship official packages across system archives, containers, `npm`, `crates.io`, or mirrors only from public OIDC CI on signed tags with `SHA-256`, provenance, and SPDX `SBOM`s. |
+| **Testing & Revert-First SLAs** ([`/testing/`](https://doc.0x00.community/testing/), [`/regressions/`](https://doc.0x00.community/regressions/)) | Never weaken external conformance suites; run `fail-nth` fault injection plus ASan, UBSan, TSan, leak checks, and fuzzing corpora on risk code; avoid unstructured stdout debug prints on production hot paths. `1.0.0+` `Stable` regressions follow revert-first timers (`48h` P0 / `7d` P1). |
 
 ## §6 Human Cross-Review & Sixteen-Point Pre-PR Check
 
@@ -78,13 +78,15 @@ Verify all sixteen checks locally before opening or updating a pull request:
 7. Every commit carries a real human DCO `Signed-off-by:` trailer (and cryptographic signature where configured).
 8. Zero AI attribution appears anywhere, and all code has clean-room provenance.
 9. Net diff stays `<= 500` production lines and `<= 1,200` total non-lockfile lines.
-10. Control flow is flat, lifetimes are explicit, `unsafe` blocks carry proofs, daemon/kernel paths have zero `.unwrap()`, and untrusted sizes use `try_reserve`.
-11. Lock and memory orders are documented, zero blocking locks cross `.await`, and zero `volatile` calls do thread sync.
-12. Cross-boundary structs check zeroed `#[repr(C)]` reserved bits, pass capability handles, and use `CLOCK_MONOTONIC` deadlines.
-13. `--no-default-features`, default, and `--all-features` build with zero warnings under `-D warnings` or `-Werror`.
+10. Control flow is flat, lifetimes are explicit, per-language memory safety invariants hold, library/daemon paths return explicit errors instead of aborting on bad input or allocation failure, and external buffer sizes check upper bounds first.
+11. Lock and atomic memory orders are documented, zero blocking mutexes cross async suspension points, and zero `volatile` calls do thread sync.
+12. Cross-boundary binary structs use fixed-width integers with explicit padding, check version and zeroed reserved bits at entry, pass scoped handles, and use `CLOCK_MONOTONIC` deadlines.
+13. Minimal, default, and full optional feature configurations build with zero warnings under warnings-as-errors flags.
 14. Public contract and internal invariant updates include same-commit reference docs and `docs/code/` notes.
 15. New dependencies include the five-point audit, and zero opaque binaries or archive blobs are checked in.
-16. Regression tests, `fail-nth` fault injection, and Miri, ASan, TSan, Loom, or fuzz checks pass, and `git diff --stat` is clean.
+16. Regression tests, `fail-nth` fault injection, and ASan, UBSan, TSan, leak, or fuzz checks pass, `git diff --stat` is clean, and the repository's CI formatter, linter, and test commands pass locally.
+
+Run the language-neutral Git history checks below alongside your repository's CI formatter, static-check, and test commands:
 
 ```sh
 git log --merges --oneline origin/main..HEAD | grep . && { echo "FAIL: merge commits"; exit 1; } || true
@@ -92,8 +94,8 @@ git log --format='%H %s%n%b---' origin/main..HEAD \
   | awk -v RS='---\n' 'NF && !/Signed-off-by: [^<\n]+ <[^>\s]+@[^>\s]+>/{print "FAIL: missing DCO:\n" $0; bad=1} END{exit bad}'
 ! git log --format='%B' origin/main..HEAD \
   | grep -iE 'Co-Authored-By:.*(Claude|Anthropic|OpenAI|ChatGPT|GPT|Gemini|Copilot|Cursor|Codex|Devin|Windsurf|Aider|Qwen|DeepSeek|Llama|Mistral|\[bot\])|Generated (with|by) (Claude|Copilot|ChatGPT|Gemini|Cursor|Codex|AI)'
-git diff --numstat origin/main...HEAD -- . ':!*lock*' ':!*.lock' ':!Cargo.lock' ':!bun.lock' ':!bun.lockb' ':!go.sum' \
-  | awk '$1=="-"{next} {n=$1+$2; p=$3; t+=n; if(p~/(^|\/)(docs?|tests?|__tests__|benches|bench|benchmarks|examples|fixtures|testdata)\//||p~/\.(md|mdx|rst|txt)$/||p~/(\.test\.|\.spec\.|_test\.|_bench\.)/||p~/(^|\/)(CITATION\.cff|MAINTAINERS|LICENSE.*)$/) a+=n; else c+=n} END{printf "Prod: %d/500 | Total: %d/1200\n",c,t; if(c>500||t>1200){print "FAIL: exceeds 500/1200 limit"; exit 1}}'
+git diff --numstat origin/main...HEAD -- . ':!*lock*' ':!*.lock' \
+  | awk '$1=="-"{next} {n=$1+$2; p=$3; t+=n; if(p~/(^|\/)(docs?|tests?|__tests__|benches|bench|benchmarks|examples|fixtures|testdata)\//||p~/\.(md|mdx|txt)$/||p~/(\.test\.|\.spec\.|_test\.|_bench\.)/||p~/(^|\/)(CITATION\.cff|MAINTAINERS|LICENSE.*)$/) a+=n; else c+=n} END{printf "Prod: %d/500 | Total: %d/1200\n",c,t; if(c>500||t>1200){print "FAIL: exceeds 500/1200 limit"; exit 1}}'
 ! git diff --name-only --diff-filter=AM origin/main...HEAD \
   | grep -iE '\.(so|dll|dylib|a|lib|o|node|pyc|class|jar|exe|bin|tar|gz|xz|zst|bz2|zip|7z)$'
 ```
