@@ -6,7 +6,7 @@ This policy defines security trust boundaries, private reporting channels, respo
 
 ## §1 Scope, Hostile Boundaries & Non-Vulnerabilities
 
-This policy covers every official repository under `0x00-Community`—compilers, language runtimes, garbage collectors, drivers, core libraries, and developer toolchains—as well as `0x00.community`, `doc.0x00.community`, and `@0x00-community/forum-cli`.
+This policy covers every official repository under `0x00-Community`: compilers, language runtimes, garbage collectors, drivers, core libraries, and developer toolchains. It also covers `0x00.community`, `doc.0x00.community`, and `@0x00-community/forum-cli`.
 
 Our systems treat four external input sources as hostile. Those sources are loaded source code, bytecode, and shaders, serialized caches and data files, network and cross-process wire packets, and peripheral or driver interface inputs. JIT loaders enforce strict `W^X` page permissions, boundary lengths use overflow-checked arithmetic, and cross-isolate calls pass scoped directory descriptors or capability handles instead of raw paths.
 
@@ -46,7 +46,7 @@ Raw automated scanner dumps without a runnable exploit path close without action
 | **2. Reproduction & Triage** | Within 7 calendar days | Reproduce the PoC, assess severity and affected `1.x` branches, and set a release date. |
 | **3. Coordinated Embargo** | 14 to 90 calendar days | Web and CLI fixes target 14 days; multi-branch runtime or driver fixes stay within 90 days unless extended by mutual agreement. |
 
-Some flaws involve CPU speculative-execution side channels or GPU, accelerator, firmware, and DMA bugs across OS and silicon vendors. For those cases, the Committee may match an industry multi-party embargo date beyond 90 days. Fixes are built in private GitHub Security Advisory forks, verified with the reporter, and shipped via signed public OIDC CI releases and `1.x` backports under [`https://doc.0x00.community/maintainers/`](https://doc.0x00.community/maintainers/) §3–§4. We then publish a GitHub Security Advisory with a CVE ID and reporter credit unless anonymity is requested.
+Some flaws involve CPU speculative-execution side channels or GPU, accelerator, firmware, and DMA bugs across OS and silicon vendors. For those cases, the Committee may match an industry multi-party embargo date beyond 90 days. Fixes are built in private GitHub Security Advisory forks, verified with the reporter, and shipped via signed public CI releases and `1.x` backports under [`https://doc.0x00.community/maintainers/`](https://doc.0x00.community/maintainers/) §3–§4. We then publish a GitHub Security Advisory with a CVE ID and reporter credit unless anonymity is requested.
 
 ## §5 Good-Faith Research Safe Harbor
 

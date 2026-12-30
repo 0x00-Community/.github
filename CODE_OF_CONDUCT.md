@@ -6,7 +6,7 @@ This Code of Conduct keeps collaboration across [`0x00-Community`](https://githu
 
 ## §1 Core Principles & Scope
 
-Systems software breaks real machines when data races, memory corruption, silent error drops, or sloppy wire formats slip into mainline. We hold two lines at once. Code, benchmarks, protocols, and design claims are judged strictly on testable evidence and engineering quality. Every human participant works free from personal attacks, identity harassment, and retaliation—regardless of age, disability, ethnicity, gender identity or expression, experience level, nationality, appearance, race, or religion.
+Systems software breaks real machines when data races, memory corruption, silent error drops, or sloppy wire formats slip into mainline. We hold two lines at once. Code, benchmarks, protocols, and design claims are judged strictly on testable evidence and engineering quality. Every human participant works free from personal attacks, identity harassment, and retaliation, regardless of age, disability, ethnicity, gender identity or expression, experience level, nationality, appearance, race, or religion.
 
 These rules cover all `0x00-Community` GitHub Issues, Pull Requests, commit messages, and reviews, plus `0x00.community` and `doc.0x00.community`. They also cover community events and any public venue where someone speaks in an official `0x00` role.
 
@@ -28,7 +28,7 @@ Harassment, discrimination, threats, private-data leaks, fabrication, and delibe
 
 ## §4 Confidential Reporting, Recusal & De-escalation
 
-Report problems privately with concrete links, commit hashes, or timestamps by opening a private ticket at [`https://0x00.community/forum/tickets/new`](https://0x00.community/forum/tickets/new) or emailing `conduct@0x00.community`. Copy `security@0x00.community` if covert bug injection is involved. We keep the reporter's identity confidential, and retaliation against good-faith reporters draws Level 2 or Level 3 action. Anyone involved in a report—or sharing a direct employment reporting line or lab group with an involved party—steps aside completely from case access, deliberation, and decisions.
+Report problems privately with concrete links, commit hashes, or timestamps by opening a private ticket at [`https://0x00.community/forum/tickets/new`](https://0x00.community/forum/tickets/new) or emailing `conduct@0x00.community`. Copy `security@0x00.community` if covert bug injection is involved. We keep the reporter's identity confidential, and retaliation against good-faith reporters draws Level 2 or Level 3 action. Anyone involved in a report, or sharing a direct employment reporting line or lab group with an involved party, steps aside completely from case access, deliberation, and decisions.
 
 Sometimes a technical exchange gets sharp without crossing into identity harassment, private-data leaks, or threats. Start with de-escalation: ask the participant to retract the heated remark in thread, apologize, and bring discussion back to technical evidence before escalating to account penalties.
 
