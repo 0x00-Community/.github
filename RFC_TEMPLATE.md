@@ -1,84 +1,45 @@
 ---
 rfc: 0000
-title: "<Concise Imperative or Noun-Phrase Specification Title>"
+title: "<Concise Imperative or Noun-Phrase Title>"
 author:
   - "<Full Name, @github-handle>"
 champion: "<Committee or Maintainer Handle, @github-handle>"
 status: Draft # Draft | Discussion | FCP | Accepted | Rejected | Postponed | Implemented | Withdrawn
-type: Standards-Track # Standards-Track | Admission | Process | Constitutional
-track: REC # REC for 1.0.0+ Normative Contract | EXP for 0.x Controlled Staging
+type: Standards-Track # Standards-Track | Admission | Process | Covenant
+track: EXP # EXP for 0.x Experimental Stage | REC for 1.0.0+ Contract Stage
 area: runtime # compiler | runtime | gc | gpu | ai | infrastructure | governance
-target_repos: [] # [] for greenfield admission; ["0x00-Community/<repo>"] when bound
+target_repos: [] # [] for new idea or admission; ["0x00-Community/<repo>"] when bound
 created: YYYY-MM-DD
-fcp_ends: null # YYYY-MM-DDTHH:MM:SSZ, >= 7 days or >= 14 days for Constitutional
+fcp_ends: null # YYYY-MM-DDTHH:MM:SSZ, >= 7 days (>= 14 days for Covenant/Brand/Revocation)
 supersedes: null
 superseded_by: null
 ---
 
-# RFC-0000: <Specification Title>
+# RFC-0000: <Proposal Title>
 
-## Status of This Memo
-This document specifies a Class A proposal for 0x00 Community under 0x00-SPEC-GOV-1.0
-and 0x00-SPEC-RFC-1.0. Official discussion and ballot disposition take place exclusively
-on /forum/rfcs. Normative terms follow IETF BCP 14 under RFC 2119 and RFC 8174.
+## Summary
+<!-- Maximum 150 words. State plainly what is proposed, what problem it solves, and what changes.
+An RFC can be just an idea; it needs neither an existing implementation nor a repository to belong to. -->
 
-## Abstract
-<!-- Maximum 150 words. State directly what this proposal specifies, which technical area
-it serves, what concrete bottleneck or flaw it solves, and what contract changes. -->
+## §1. Three Founding Questions (Required for New or Extracted Repositories)
+1. **Why this project exists:** <Concrete problem and standalone software infrastructure role>
+2. **What it will not do:** <Explicit non-goals; confirm zero personal utility or transitive dependency intake>
+3. **What counts as 1.0:** <Concrete contract and verification milestones required before 1.0.0>
 
-## §1. Problem Statement & Domain Alignment
-### §1.1 Concrete Limitation or Failure Mode
-<!-- Cite primary technical evidence: code paths, protocol limits, or measured overhead. -->
+## §2. Technical Design & Public Contracts
+### §2.1 Architecture & Ownership Boundaries
+### §2.2 Public Interfaces, Wire Formats & Error Semantics
+### §2.3 Safety, Concurrency & Resource Bounds
 
-### §1.2 Domain Scope & Non-Transitivity under 0x00-SPEC-LIFE-1.0 §2
-- **Target Area:** [ ] Compiler | [ ] Runtime | [ ] GC | [ ] GPU | [ ] AI | [ ] Infrastructure | [ ] Governance
-- **Scope Relevance:** <Standalone systems boundary or technical synergy with public 0x00 projects>
-- **Zero Transitive Creep Attestation:** <Confirm this is a core systems component,
-  not a generic personal utility library or upstream transitive dependency>
+## §3. Compatibility, Downstream Impact & Security
+<!-- Breaking 2.0+ RFCs on 1.0+ base repos must list affected downstream 0x00 repos and migration steps. -->
 
-## §2. Project Genesis & Explicit Non-Goals
-### §2.1 Founding Scope Frozen as CHARTER.md at 1.0.0
-<!-- 3-5 testable statements defining exact subsystem responsibility boundaries. -->
+## §4. Alternatives Considered
+1. **Alternative A `<name>`:** <Concrete technical reason not chosen>
+2. **Alternative B `Keep in parent workspace or personal account`:** <Why a standalone change or repo is needed>
 
-### §2.2 Explicit Non-Goals
-1. <Adjacent feature or compatibility layer excluded from scope>
-
-## §3. Normative Specification
-### §3.1 Architecture, Ownership & Isolation Boundaries
-### §3.2 Public Interfaces, Wire Protocols & Data Schemas
-### §3.3 Concurrency, Lifetimes & State-Machine Invariants
-### §3.4 Fail-Fast Error Semantics
-
-| Error Condition | Deterministic Refusal / Error Type | Caller Recovery Contract |
-| --- | --- | --- |
-| `<condition>` | `<error code / variant>` | `<required caller handling>` |
-
-## §4. Compatibility, Downstream Coordination, Security & Performance
-### §4.1 Backward Compatibility & Downstream Adaptation Plan
-<!-- Breaking 2.0+ base-repo RFCs must list every impacted downstream official 0x00 repo,
-migration steps, and reference adaptation branches for -rc integration verification. -->
-
-### §4.2 Security, Privilege & Trust-Boundary Analysis
-### §4.3 Performance & Resource Footprint Bounds
-
-## §5. Rejected Alternatives & Prior Art
-1. **Alternative A `<name>`:** <Concrete technical reason for rejection>
-2. **Alternative B `Keep in personal namespace or unchanged`:** <Reason>
-
-## §6. Maturity Track Commitment: Keep One Option Before FCP
-### Option A: REC Direct 1.0.0 Normative Contract Track
-- [ ] Publish CHARTER.md, MAINTAINERS, and signed v1.0.0 tag within 30 calendar days.
-- [ ] Honor SemVer 2.0.0, <= 500 / 1,200-line patch gates, and 0x00 Attic preservation.
-
-### Option B: EXP Controlled 0.x Experimental Staging Track
-- **Staging Justification:** <Why 1.0.0 cannot freeze before multi-party staging>
-- **Root TODO.md 1.0.0 Graduation Gates:** 1. [ ] ... 2. [ ] ... 3. [ ] ...
-- [ ] Apply [Experimental] prefix + top-of-README disclaimer; accept 30-day review
-      cadence and 180-day ceiling with automatic sunset archival.
-
-## §7. Champion & Maintainer Covenant Attestation
-- **Proposed Project Lead:** `@<github-handle>`
-- **Initial Cross-Reviewer:** `@<github-handle>`
-- **SPDX License under 0x00-SPEC-LEGAL-1.0 §3:** `Apache-2.0`
-- **Human Attestation:** Submitted personally by GitHub-verified Natural Persons agreeing
-  to 0x00-SPEC-GOV-1.0, 0x00-SPEC-CONTRIB-1.0, and the 0x00 Community Claim.
+## §5. Stage & Maintainer Commitment
+- **Target Stage:** `EXP (0.x, renewable 6-month cycle with monthly progress checks)` or `REC (1.0.0+ frozen CHARTER.md)`
+- **Proposed Project Lead & Co-Reviewer:** `@<lead-handle>`, `@<reviewer-handle>`
+- **SPDX License (default Apache-2.0):** `Apache-2.0`
+- **Human Sign-Off:** Submitted personally by GitHub-verified real people bound by the 0x00 Community Covenant.

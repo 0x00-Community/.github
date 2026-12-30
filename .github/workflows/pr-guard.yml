@@ -3,13 +3,14 @@
 #
 # Enforces 0x00-SPEC-CONTRIB-1.0 (CONTRIBUTING.md §1–§6) on every Pull Request:
 #   1. Natural-person PR author and DCO 1.1 Signed-off-by trailer on every commit (§2)
-#   2. Zero AI Co-Authored-By trailers, machine emails, or generation watermarks (§3)
-#   3. Linear commit history (zero merge commits) and two-tier net changed-line caps
-#      excluding lockfiles and linguist-generated snapshots (§4):
-#      - Core production files <= 500 net lines (additions + deletions)
-#      - Total PR diff (including tests, benchmarks, and docs) <= 1,200 net lines
-#      unless carrying Core-granted `rfc-bulk-approved` plus a Forum RFC citation (§4)
+#   2. Zero AI Co-Authored-By trailers, machine emails, or generation banners (§3)
+#   3. Linear commit history (zero merge commits) (§4)
 #   4. Zero precompiled binaries or opaque binary archive fixtures checked into Git (§5)
+#   5. Track-aware 500 production / 1,200 total net changed-line check excluding lockfiles
+#      and linguist-generated snapshots (§4):
+#      - EXP (0.x, no root CHARTER.md or track=EXP): emits ::warning:: notice for human reviewers
+#      - REC (1.0+, root CHARTER.md present or track=REC): hard-blocks (exit 1) unless carrying
+#        Committee-granted `rfc-bulk-approved` plus a Forum RFC citation
 
 name: 0x00 PR Guard
 
@@ -23,6 +24,12 @@ on:
       - labeled
       - unlabeled
   workflow_call:
+    inputs:
+      track:
+        description: "Repository stage: auto (REC if root CHARTER.md exists, else EXP), EXP, or REC"
+        required: false
+        default: "auto"
+        type: string
 
 permissions:
   contents: read
@@ -30,7 +37,7 @@ permissions:
 
 jobs:
   conformance:
-    name: "DCO, Zero-AI-Attribution & 500/1200-LoC Gate"
+    name: "DCO, Zero-AI-Attribution & Track-Aware 500/1200-LoC Gate"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -42,6 +49,7 @@ jobs:
       - name: Validate 0x00-SPEC-CONTRIB-1.0 conformance
         env:
           EVENT_NAME: ${{ github.event_name }}
+          INPUT_TRACK: ${{ inputs.track || 'auto' }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_USER: ${{ github.event.pull_request.user.login }}
@@ -61,6 +69,7 @@ jobs:
           import sys
 
           event_name = os.environ.get("EVENT_NAME") or ""
+          raw_track = (os.environ.get("INPUT_TRACK") or "auto").strip().upper()
           base_sha = (os.environ.get("BASE_SHA") or "").strip()
           head_sha = (os.environ.get("HEAD_SHA") or "").strip()
           pr_title = os.environ.get("PR_TITLE") or ""
@@ -70,6 +79,11 @@ jobs:
           labels = set(json.loads(os.environ.get("PR_LABELS_JSON") or "null") or [])
           max_prod_lines = int(os.environ.get("MAX_PROD_CHANGED_LINES", "500"))
           max_total_lines = int(os.environ.get("MAX_TOTAL_CHANGED_LINES", "1200"))
+
+          if raw_track in ("EXP", "REC"):
+              effective_track = raw_track
+          else:
+              effective_track = "REC" if os.path.isfile("CHARTER.md") else "EXP"
 
           if not base_sha or not head_sha:
               print(
@@ -183,13 +197,13 @@ jobs:
               m_co = COAUTHOR_AI_RE.search(content)
               if m_co:
                   errors.append(
-                      f"[§3 Zero AI Co-Authorship] {field_name} contains a forbidden AI attribution line: "
+                      f"[§3 Zero AI Attribution] {field_name} contains a forbidden AI attribution line: "
                       f"'{m_co.group(0).strip()}'."
                   )
               m_wm = WATERMARK_RE.search(content)
               if m_wm:
                   errors.append(
-                      f"[§3 Zero AI Co-Authorship] {field_name} contains a forbidden generation banner: "
+                      f"[§3 Zero AI Attribution] {field_name} contains a forbidden generation banner: "
                       f"'{m_wm.group(0).strip()}'."
                   )
 
@@ -216,19 +230,19 @@ jobs:
                       role == "Committer" and email == "noreply@github.com"
                   ):
                       errors.append(
-                          f"[§3 Zero AI Co-Authorship] Commit {short} {role} email '{email}' matches a machine or AI identity."
+                          f"[§3 Zero AI Attribution] Commit {short} {role} email '{email}' matches a machine or AI identity."
                       )
 
               m_co = COAUTHOR_AI_RE.search(body)
               if m_co:
                   errors.append(
-                      f"[§3 Zero AI Co-Authorship] Commit {short} contains a forbidden AI trailer: "
+                      f"[§3 Zero AI Attribution] Commit {short} contains a forbidden AI trailer: "
                       f"'{m_co.group(0).strip()}'."
                   )
               m_wm = WATERMARK_RE.search(body)
               if m_wm:
                   errors.append(
-                      f"[§3 Zero AI Co-Authorship] Commit {short} contains a forbidden generation banner: "
+                      f"[§3 Zero AI Attribution] Commit {short} contains a forbidden generation banner: "
                       f"'{m_wm.group(0).strip()}'."
                   )
 
@@ -308,7 +322,7 @@ jobs:
           aux_changed = aux_add + aux_del
           total_changed = prod_changed + aux_changed
           print(
-              f"0x00 PR Guard Summary: {len(rev_list)} commit(s) | "
+              f"0x00 PR Guard Summary [track={effective_track}]: {len(rev_list)} commit(s) | "
               f"Production: {prod_changed}/{max_prod_lines} lines (+{prod_add}/-{prod_del} across {prod_files} file(s)) | "
               f"Tests/Benches/Docs: {aux_changed} lines (+{aux_add}/-{aux_del} across {aux_files} file(s)) | "
               f"Total: {total_changed}/{max_total_lines} lines."
@@ -324,20 +338,26 @@ jobs:
                       )
                   else:
                       print("Bulk exemption active: 'rfc-bulk-approved' verified with Forum RFC citation.")
+              elif effective_track == "EXP":
+                  print(
+                      f"::warning title=0x00 PR Size Notice (EXP 0.x)::PR changes {prod_changed}/{max_prod_lines} "
+                      f"core production lines and {total_changed}/{max_total_lines} total lines. "
+                      "Reviewers: merge only if you can read every line in full; otherwise ask the author to split."
+                  )
               else:
                   if prod_changed > max_prod_lines:
                       errors.append(
-                          f"[§4 500-Line Production Ceiling] PR changes {prod_changed} core production lines "
+                          f"[§4 500-Line Production Ceiling (REC 1.0+)] PR changes {prod_changed} core production lines "
                           f"(+{prod_add} / -{prod_del}), above the {max_prod_lines}-line cap."
                       )
                   if total_changed > max_total_lines:
                       errors.append(
-                          f"[§4 1,200-Line Total Ceiling] PR changes {total_changed} total non-lockfile lines "
+                          f"[§4 1,200-Line Total Ceiling (REC 1.0+)] PR changes {total_changed} total non-lockfile lines "
                           f"(+{prod_add + aux_add} / -{prod_del + aux_del}), above the {max_total_lines}-line cap."
                       )
                   errors.append(
                       "Split this work into a bisectable stacked PR series (CONTRIBUTING.md §4), "
-                      "or link an Accepted Forum RFC with a Core Team 'rfc-bulk-approved' waiver (§4)."
+                      "or link an Accepted Forum RFC with a Committee 'rfc-bulk-approved' waiver (§4)."
                   )
 
           if errors:

@@ -1,41 +1,43 @@
 # Code of Conduct
 
-> **Specification ID:** `0x00-SPEC-COC-1.0` · **Full Handbook:** [`https://doc.0x00.community/code-of-conduct/`](https://doc.0x00.community/code-of-conduct/)
+> **Specification ID:** `0x00-SPEC-COC-1.0` · **Full Chapter:** [`https://doc.0x00.community/code-of-conduct/`](https://doc.0x00.community/code-of-conduct/)
 
-This Code of Conduct keeps collaboration across [`0x00-Community`](https://github.com/0x00-Community) harassment-free and high-trust while protecting direct, evidence-based technical criticism.
+This Code of Conduct keeps collaboration across [`0x00-Community`](https://github.com/0x00-Community) free of harassment and abuse while protecting direct, evidence-based technical criticism.
 
-## §1 High Technical Bar & Respect for People
+## §1 Core Principles & Scope
 
-Systems software breaks real workloads when data races, memory corruption, silent error drops, or fragile wire contracts slip into mainline. We uphold two standards together. Code, benchmarks, protocols, and design claims are judged solely on testable evidence, invariants, and engineering quality. Every natural-person participant is treated with professional respect—free from personal attacks, identity-based harassment, and retaliation—regardless of age, disability, ethnicity, gender identity or expression, experience level, nationality, personal appearance, race, or religion.
+Systems software breaks real machines when data races, memory corruption, silent error drops, or sloppy wire formats slip into mainline. We hold two lines at once. Code, benchmarks, protocols, and design claims are judged strictly on testable evidence and engineering quality. Every human participant works free from personal attacks, identity harassment, and retaliation—regardless of age, disability, ethnicity, gender identity or expression, experience level, nationality, appearance, race, or religion.
 
-This policy applies across all `0x00-Community` GitHub Issues, Pull Requests, commit messages, and reviews. It also covers all pages on `0x00.community` and `doc.0x00.community`, official developer events, and any venue where someone speaks in an official `0x00` role.
+These rules cover all `0x00-Community` GitHub Issues, Pull Requests, commit messages, and reviews, plus `0x00.community` and `doc.0x00.community`. They also cover community events and any public venue where someone speaks in an official `0x00` role.
 
-## §2 Protected Direct Technical Criticism
+## §2 Protected Technical Critique
 
-Polite phrasing never hides a systems defect. When directed at code, measured numbers, or specification clauses rather than a person's character or identity, five classes of review are explicitly protected. First: reviewers may point out data races, memory leaks, lock-order deadlocks, redundant wrappers, or unhandled error paths under [`/coding-standards/`](https://doc.0x00.community/coding-standards/) and [`/concurrency/`](https://doc.0x00.community/concurrency/). Second: reviewers may reject an RFC or PR based on reproducible `P50` and `P99` latency, throughput, peak memory, or binary-size measurements. Third: maintainers may demand an immediate `git revert` when a commit breaks a `1.0.0+` `Stable` contract, build target, or test baseline under [`/regressions/`](https://doc.0x00.community/regressions/). Fourth: maintainers may close untested bulk code drops, unbenchmarked micro-optimizations, generated filler, noise churn, or PRs over `500 / 1,200` lines under [`CONTRIBUTING.md`](./CONTRIBUTING.md) §4 and §6. Fifth: the Technical Committee may run `EXP` `0.x` 30-day reviews, 180-day sunset archival, or stewardship revocation ballots under [`GOVERNANCE.md`](./GOVERNANCE.md) §4 and §6.
+You may criticize a design directly. You may not attack a person. Remarks aimed at code, measured numbers, or specification rules rather than someone's character or identity are protected in full:
 
-| Dimension | Protected Technical Criticism | Prohibited Personal Attack |
+| Dimension | Protected Direct Critique | Prohibited Personal Attack |
 | --- | --- | --- |
-| **Target** | Code diff, lock ordering, benchmark setup, error path, or charter clause. | Author's intelligence, background, identity, or personal worth. |
-| **Review Comment** | *"This lock order deadlocks when `flush()` races `drop()`. Rejecting; switch to single-owner teardown or prove lock freedom."* | *"Only an incompetent amateur would write locking code this stupid."* |
-| **Closure Note** | *"Closing under CONTRIBUTING §6: empty `catch {}` on I/O path and 940 net production lines with no approved RFC."* | Mocking, insulting, or dogpiling a contributor in threads or external social media. |
+| **Target** | Code diff, lock ordering, benchmark setup, error path, or covenant rule. | Author's intelligence, background, identity, or personal worth. |
+| **Review Note** | *"This lock order deadlocks when `flush()` races `close()`. Rejecting; switch to single-owner teardown or prove lock freedom."* | *"Only an incompetent amateur would write locking code this stupid."* |
+| **Closure Note** | *"Closing under CONTRIBUTING §3–§4: empty `catch {}` on I/O path and author could not explain the state transition."* | Mocking, insulting, or dogpiling a contributor in threads or on social media. |
+
+Reviewers may point out concurrency bugs or missing error paths under [`/coding-standards/`](https://doc.0x00.community/coding-standards/), reject unbenchmarked claims, and require `git revert` on `1.0+` regressions under [`/testing/`](https://doc.0x00.community/testing/) §4. Maintainers and the Committee may close unreadable diffs or patches the submitter cannot explain. Running `0.x` stall exits or `1.0+` revocation votes under [`GOVERNANCE.md`](./GOVERNANCE.md) §4–§5 never breaches this Code of Conduct either.
 
 ## §3 Prohibited Conduct
 
-Four categories of conduct are forbidden across all `0x00` spaces. First, never direct insults, slurs, discriminatory attacks, sexualized imagery, or unwelcome sexual attention toward any person or group. Second, never publish, threaten to publish, or harvest private personal data such as home addresses, phone numbers, ID numbers, private emails, or private messages without consent. Third, never repeatedly reopen closed PRs or issues to badger maintainers, flood threads, send abusive direct messages, or brigade governance ballots. Fourth, never fabricate benchmark numbers, hide reproduction modifiers to mislead reviewers, or submit intentional vulnerability-probing patches forbidden under [`/researchers/`](https://doc.0x00.community/researchers/) §5.
+Harassment, discrimination, threats, private-data leaks, fabrication, and deliberate sabotage are not allowed. Four categories of conduct are forbidden across all spaces. First, never direct insults, slurs, discriminatory attacks, sexualized imagery, or unwelcome sexual attention toward anyone. Second, never publish, threaten to publish, or harvest private personal data such as home addresses, phone numbers, ID numbers, private emails, or private messages without consent. Third, never repeatedly reopen closed PRs or issues to badger maintainers, flood threads, send abusive DMs, or brigade ballots. Fourth, never fabricate benchmark numbers, hide test modifiers to mislead reviewers, or submit covert bug-injection patches banned under [`/researchers/`](https://doc.0x00.community/researchers/) §5.
 
-## §4 Private Reporting, Recusal & Restorative De-escalation
+## §4 Confidential Reporting, Recusal & De-escalation
 
-Report violations privately with concrete URLs, commit hashes, or timestamps by emailing `conduct@0x00.community` or opening a private ticket at [`https://0x00.community/forum/tickets/new`](https://0x00.community/forum/tickets/new). Copy `security@0x00.community` if covert vulnerability injection is involved. Reporter identities stay confidential, and retaliation against good-faith reporters draws Level 2 or Level 3 action. Any moderator, maintainer, committee member, or Core Team member named in a report recuses completely from the case. Anyone sharing a direct employment reporting line or lab group with an involved party recuses from case access, deliberation, and ballots as well.
+Report problems privately with concrete links, commit hashes, or timestamps by opening a private ticket at [`https://0x00.community/forum/tickets/new`](https://0x00.community/forum/tickets/new) or emailing `conduct@0x00.community`. Copy `security@0x00.community` if covert bug injection is involved. We keep the reporter's identity confidential, and retaliation against good-faith reporters draws Level 2 or Level 3 action. Anyone involved in a report—or sharing a direct employment reporting line or lab group with an involved party—steps aside completely from case access, deliberation, and decisions.
 
-Maintainers have a duty to protect code quality and review signal. Sometimes a heated technical exchange crosses into sharp non-malicious phrasing without hitting identity harassment, private-data leaks, or threats. Reviewers start with restorative de-escalation: ask the participant to retract the remark in thread, apologize, and return discussion to technical invariants before escalating to account blocks.
+Sometimes a technical exchange gets sharp without crossing into identity harassment, private-data leaks, or threats. Start with de-escalation: ask the participant to retract the heated remark in thread, apologize, and bring discussion back to technical evidence before escalating to account penalties.
 
-## §5 Three-Tier Enforcement, 14-Day Appeals & Annual Transparency
+## §5 Sanctions & 14-Day Appeal
 
-| Tier | Trigger | Action & Governance Consequence |
+| Level | Trigger | Action & Consequence |
 | --- | --- | --- |
-| **Level 1: Written Warning** | Isolated heated personal remark in a technical dispute or minor process disruption after notice. | Private written warning citing the clause breached, with removal or edit of the offending post. |
-| **Level 2: 30-Day Freeze** | Repeat offense after warning, badgering maintainers, or access-token abuse. | 30-calendar-day freeze on GitHub and Forum write access, token revocation, and 30-day pause on merge and ballot rights. Evading a freeze escalates to Level 3. |
-| **Level 3: Permanent Ban** | Doxxing, severe or sustained harassment, benchmark fabrication, or academic vulnerability poisoning. | Permanent ban across all `0x00` GitHub orgs, sites, and events; immediate removal from all maintainer or committee roles (plus lab-wide ban for academic poisoning). |
+| **Level 1: Warning** | Isolated heated personal remark in a technical dispute or minor disruption after notice. | Private written warning citing the rule broken, with removal or edit of the remark. |
+| **Level 2: 30-Day Suspension** | Repeat breach after warning, badgering maintainers, or access-token abuse. | 30-day freeze on GitHub and Forum write access, token revocation, and 30-day pause on merge and voting rights. Evading a freeze escalates to Level 3. |
+| **Level 3: Permanent Ban** | Doxxing, severe or sustained harassment, benchmark fabrication, or academic poisoning. | Permanent ban across all `0x00` GitHub orgs, sites, and events, with immediate removal from all maintainer or Committee roles and lab-wide ban for academic poisoning. |
 
-Anyone subject to a Level 2 or Level 3 action may file one written appeal within 14 calendar days via `conduct@0x00.community` or a private ticket citing factual errors or new evidence. An independent panel of at least 3 non-conflicted Technical Committee members reviews the record. The panel includes at least 1 non-conflicted Core Team member, excludes original decision-makers, and returns a final written decision within 14 calendar days. The Technical Committee publishes an anonymized annual enforcement summary listing total reports, categories, recusals, and outcomes per tier.
+Anyone suspended or permanently banned may appeal once in writing within 14 calendar days via `conduct@0x00.community` or a private ticket. Include factual corrections or new evidence. Non-conflicted Committee members who took no part in the original decision review the record independently and reply in writing within 14 calendar days.
