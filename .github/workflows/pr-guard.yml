@@ -147,6 +147,9 @@ jobs:
               "examples",
               "fixtures",
               "testdata",
+              "i18n",
+              "texts",
+              "contract",
           }
           DOC_EXTS = (".md", ".mdx", ".txt")
           OPAQUE_BINARY_EXTS = (
